@@ -12,6 +12,7 @@ import {
   failDraft,
   fillDraft,
   finishDraft,
+  forgetClearedDraft,
   noteState,
   readMemory,
   startDraft,
@@ -99,6 +100,21 @@ test("each thread remembers its own", () => {
 });
 
 // ---- what is still forgotten, on purpose ----
+
+test("clearing a draft forgets its mark and ownership without discarding an incoming pick", () => {
+  const t = thread();
+  draftFor(t, "a1").finish();
+  forgetClearedDraft(t);
+  assert.equal(readMemory(t).draftedId, "a1", "the editor is still empty before insertion");
+  fillDraft(t, { text: "", mentions: [] }, takePendingDraft(t));
+  const next = draftFor(t, "a2");
+  forgetClearedDraft(t);
+  assert.equal(readMemory(t).draftedId, null);
+  assert.equal(readMemory(t).draftStats, null);
+  assert.equal(composerHasOwnText(t, DRAFT), true, "retyping the same words belongs to the user");
+  assert.equal(next.finish(), true);
+  assert.equal(readMemory(t).draftedId, "a2");
+});
 
 test("a new batch takes the drafted tile and its cost with it, but not the composer text", () => {
   const t = thread();

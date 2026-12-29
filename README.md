@@ -61,7 +61,8 @@ it's worth doing, in a short line under it.
 
 ### ✍️ A full draft in one click
 Click a follow-up to insert its prepared message into the composer immediately.
-It fills an empty composer or goes below what you've typed.
+The choices fold while you type or edit a draft. Clear the draft to see the
+same choices again, or open the header to add a prompt below your own words.
 
 </td>
 </tr>
@@ -70,9 +71,9 @@ It fills an empty composer or goes below what you've typed.
 
 ### ⌨️ Keyboard friendly
 With focus in the banner, the arrow keys move between tiles, 1–9 draft one,
-and Esc returns to the composer. The banner starts collapsed; click its header
-to show the follow-ups. That set stays expanded across thread switches and
-plugin reloads until you collapse it. New suggestions start collapsed.
+and Esc returns to the composer. New choices open in an empty composer.
+Click the header to collapse this set across thread switches and plugin
+reloads. Click it again to reopen the list.
 
 </td>
 <td valign="top">
@@ -311,13 +312,13 @@ docs/        logo and design notes
 ```
 
 **Tests** run the whole server on the SDK's fake plugin host with Node's
-built-in test runner (Node 22.18+, no extra packages). They cover the
+built-in test runner. They cover the
 suggestion parser against real model output, threads with child threads, the
 per-thread switch, stopping stale workers, waiting on worker events, the
 worker limit, and edge cases such as reloads and failed spawns.
-The banner's per-thread memory, which keeps its drafted tile, draft cost and
-composer text across message-box rebuilds, has tests of its own; the rest of
-the UI has none yet. [docs/DESIGN.md](docs/DESIGN.md#tests) lists what each
+The SDK's frontend test harness and jsdom exercise typing, clearing, selecting
+and dismissing follow-ups. Separate tests cover the banner's per-thread memory.
+[docs/DESIGN.md](docs/DESIGN.md#tests) lists what each
 file covers.
 
 Run `npm run eval:followups -- --baseline HEAD` to prepare a before/after

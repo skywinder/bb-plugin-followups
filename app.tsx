@@ -35,6 +35,7 @@ import {
   failDraft,
   fillDraft,
   finishDraft,
+  forgetClearedDraft,
   noteState,
   readMemory,
   startDraft,
@@ -42,7 +43,7 @@ import {
   takePendingDraft,
 } from "@/lib/banner-memory";
 import type { BannerMemory } from "@/lib/banner-memory";
-import { batchId, readExpandedBatch, writeExpandedBatch } from "@/lib/banner-collapse";
+import { batchId, readCollapsedBatch, writeCollapsedBatch } from "@/lib/banner-collapse";
 
 const CHANGED = "followups-changed";
 /** Fade and rise in when the banner (or its ready state) first appears. */
@@ -378,7 +379,8 @@ function ThreadFollowups({ threadId }: { threadId: string }) {
   const memory = useBannerMemory(threadId);
   const { expandingId, draftedId, draftStats } = memory;
   const [notice, setNotice] = useState<string | null>(null);
-  const [expandedBatch, setExpandedBatch] = useState(() => readExpandedBatch(threadId));
+  const [collapsedBatch, setCollapsedBatch] = useState(() => readCollapsedBatch(threadId));
+  const [openOverDraft, setOpenOverDraft] = useState<string | null>(null);
   /** Prefix for the ids that tie each tile to its reason, for screen readers. */
   const idBase = useId();
   /** The row buttons, in order, for arrow-key navigation. */
@@ -440,6 +442,16 @@ function ThreadFollowups({ threadId }: { threadId: string }) {
     [composer, threadId],
   );
 
+  // A draft temporarily folds the tiles. The header can still be opened to
+  // append to existing text. Clearing restores the empty composer's choice.
+  const empty = composer.isEmpty;
+  useEffect(() => {
+    if (!empty) return;
+    setOpenOverDraft(null);
+    setNotice(null);
+    forgetClearedDraft(threadId);
+  }, [empty, threadId]);
+
   // A written message lands here rather than straight in the composer, so it
   // reaches this thread's composer even when the banner that asked for it was
   // rebuilt (or the thread left) while it was being written.
@@ -456,13 +468,12 @@ function ThreadFollowups({ threadId }: { threadId: string }) {
   // running, so this is what keeps a stray banner off a running thread.)
   const running = composer.isRunning;
 
-  if (state === null || running) return null;
+  if (state === null || running || composer.isSubmitting) return null;
 
   const busy = expandingId !== null;
 
   if (state.status === "working") {
-    // Header only while looking: stay folded so the composer doesn't jump when
-    // suggestions arrive (the user unfolds the ready banner if they want tiles).
+    // Header only until the suggestions arrive.
     return (
       <div key="working" className={`px-2.5 pb-2.5 pt-1.5 ${ENTER}`}>
         <div className="flex min-h-7 items-center gap-1">
@@ -518,7 +529,7 @@ function ThreadFollowups({ threadId }: { threadId: string }) {
 
   const suggestions = state.suggestions;
   const currentBatch = batchId(suggestions);
-  const collapsed = expandedBatch !== currentBatch;
+  const collapsed = empty ? collapsedBatch === currentBatch : openOverDraft !== currentBatch;
   const composerHasOwnText = hasOwnText(threadId, composer.text);
   const hint = busy
     ? "Writing your message…"
@@ -527,9 +538,13 @@ function ThreadFollowups({ threadId }: { threadId: string }) {
       : "";
 
   function toggleCollapsed() {
-    const next = collapsed ? currentBatch : null;
-    setExpandedBatch(next);
-    writeExpandedBatch(threadId, next);
+    if (!empty) {
+      setOpenOverDraft(collapsed ? currentBatch : null);
+      return;
+    }
+    const next = collapsed ? null : currentBatch;
+    setCollapsedBatch(next);
+    writeCollapsedBatch(threadId, next);
   }
 
   /**

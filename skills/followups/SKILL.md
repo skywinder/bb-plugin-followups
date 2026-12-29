@@ -8,7 +8,11 @@ description: Inspect or clear the Followups plugin's suggested follow-up prompts
 The Followups plugin drafts short follow-up prompts when a visible thread
 finishes, and shows them as clickable buttons in a banner above that thread's
 composer. Clicking one inserts its prepared draft in the composer. The
-plugin never sends it. Sending any message clears the banner.
+plugin never sends it. The choices fold while the composer has content.
+Clearing typed or inserted text restores the same choices without another
+model request. The header opens the list over a draft. A manual collapse in
+an empty composer lasts for that batch. Sending a message or dismissing the
+banner clears the suggestions.
 
 Agents never need to write follow-ups by hand: the banner belongs to the user.
 These commands are for inspection and debugging only.

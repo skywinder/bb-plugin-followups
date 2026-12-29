@@ -6,6 +6,15 @@ All notable changes to Followups are documented here. The format follows
 
 ## Unreleased
 
+## 0.6.7-skywinder.1
+
+### Changed
+
+- Show the choices in an empty composer. While a draft has content, the
+  header stays available for adding another suggestion. Clearing typed or
+  inserted text restores the choices and removes the old Drafted mark.
+- Remember manual collapse for the current set of suggestions in each thread.
+
 ## 0.6.6 - 2026-10-18
 
 ### Changed

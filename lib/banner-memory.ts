@@ -125,6 +125,12 @@ export function takePendingDraft(threadId: string): string | null {
   return text;
 }
 
+/** Clearing the editor releases the old draft, not a pending pick or its batch. */
+export function forgetClearedDraft(threadId: string): void {
+  if (readMemory(threadId).pendingDraft !== null) return;
+  update(threadId, { lastDraft: null, draftedId: null, draftStats: null });
+}
+
 /**
  * The banner fetched the thread's follow-ups. Null (a banner that hasn't loaded
  * yet, as every rebuilt one starts) changes nothing. A batch that has gone takes

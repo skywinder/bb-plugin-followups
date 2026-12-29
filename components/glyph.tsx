@@ -1,14 +1,13 @@
 import { createElement } from "react";
-import {
-  AiBrain01Icon,
-  AiChipIcon,
-  ArrowDown02Icon,
-  ArrowUp02Icon,
-  Clock01Icon,
-  Coins01Icon,
-  DatabaseRestoreIcon,
-  MessageSquareReplyIcon,
-} from "@hugeicons/core-free-icons";
+// The unbundled UI tests would otherwise load the entire icon catalog.
+import AiBrain01Icon from "@hugeicons/core-free-icons/AiBrain01Icon";
+import AiChipIcon from "@hugeicons/core-free-icons/AiChipIcon";
+import ArrowDown02Icon from "@hugeicons/core-free-icons/ArrowDown02Icon";
+import ArrowUp02Icon from "@hugeicons/core-free-icons/ArrowUp02Icon";
+import Clock01Icon from "@hugeicons/core-free-icons/Clock01Icon";
+import Coins01Icon from "@hugeicons/core-free-icons/Coins01Icon";
+import DatabaseRestoreIcon from "@hugeicons/core-free-icons/DatabaseRestoreIcon";
+import MessageSquareReplyIcon from "@hugeicons/core-free-icons/MessageSquareReplyIcon";
 
 /**
  * Icons rendered straight from `@hugeicons/core-free-icons`, the set BB's own

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { batchId, readExpandedBatch, writeExpandedBatch } from "../lib/banner-collapse.ts";
+import { batchId, readCollapsedBatch, writeCollapsedBatch } from "../lib/banner-collapse.ts";
 
 const FIRST = [{ id: "a1" }, { id: "a2" }];
 const SECOND = [{ id: "b1" }, { id: "b2" }];
@@ -23,45 +23,45 @@ function storageFor(t) {
   return entries;
 }
 
-test("new batches start collapsed, including when the old global preference says expanded", (t) => {
+test("new batches open even with a legacy preference", (t) => {
   const entries = storageFor(t);
-  entries.set("followups:collapsed", "0");
-  assert.notEqual(readExpandedBatch("thread-one"), batchId(FIRST));
+  entries.set("followups:collapsed", "1");
+  assert.notEqual(readCollapsedBatch("thread-one"), batchId(FIRST));
 });
 
-test("the expanded batch survives a plugin module reload and a fresh RPC copy", async (t) => {
+test("the collapsed batch survives a plugin module reload and a fresh RPC copy", async (t) => {
   storageFor(t);
-  writeExpandedBatch("thread-one", batchId(FIRST));
+  writeCollapsedBatch("thread-one", batchId(FIRST));
   const reloaded = await import("../lib/banner-collapse.ts?reloaded");
-  assert.equal(reloaded.readExpandedBatch("thread-one"), reloaded.batchId(structuredClone(FIRST)));
+  assert.equal(reloaded.readCollapsedBatch("thread-one"), reloaded.batchId(structuredClone(FIRST)));
 });
 
-test("expanding one batch does not expand another thread or its next batch", (t) => {
+test("collapsing one batch does not collapse another thread or its next batch", (t) => {
   storageFor(t);
-  writeExpandedBatch("thread-one", batchId(FIRST));
-  assert.notEqual(readExpandedBatch("thread-two"), batchId(FIRST));
-  assert.notEqual(readExpandedBatch("thread-one"), batchId(SECOND));
-  writeExpandedBatch("thread-one", batchId(SECOND));
-  assert.equal(readExpandedBatch("thread-one"), batchId(SECOND));
+  writeCollapsedBatch("thread-one", batchId(FIRST));
+  assert.notEqual(readCollapsedBatch("thread-two"), batchId(FIRST));
+  assert.notEqual(readCollapsedBatch("thread-one"), batchId(SECOND));
+  writeCollapsedBatch("thread-one", batchId(SECOND));
+  assert.equal(readCollapsedBatch("thread-one"), batchId(SECOND));
 });
 
-test("explicitly collapsing a batch clears its saved expanded state", async (t) => {
+test("reopening a batch clears its saved collapsed state", async (t) => {
   storageFor(t);
-  writeExpandedBatch("thread-one", batchId(FIRST));
-  writeExpandedBatch("thread-two", batchId(SECOND));
-  writeExpandedBatch("thread-one", null);
+  writeCollapsedBatch("thread-one", batchId(FIRST));
+  writeCollapsedBatch("thread-two", batchId(SECOND));
+  writeCollapsedBatch("thread-one", null);
   const reloaded = await import("../lib/banner-collapse.ts?collapsed");
-  assert.notEqual(reloaded.readExpandedBatch("thread-one"), reloaded.batchId(FIRST));
-  assert.equal(reloaded.readExpandedBatch("thread-two"), reloaded.batchId(SECOND));
+  assert.notEqual(reloaded.readCollapsedBatch("thread-one"), reloaded.batchId(FIRST));
+  assert.equal(reloaded.readCollapsedBatch("thread-two"), reloaded.batchId(SECOND));
 });
 
-test("unavailable storage leaves the default collapsed and does not block toggling", (t) => {
+test("unavailable storage keeps the default open and does not block toggling", (t) => {
   storageFor(t);
   Object.defineProperty(globalThis, "localStorage", {
     configurable: true,
     get() { throw new Error("Storage unavailable"); },
   });
-  assert.equal(readExpandedBatch("thread-one"), null);
-  assert.doesNotThrow(() => writeExpandedBatch("thread-one", batchId(FIRST)));
-  assert.doesNotThrow(() => writeExpandedBatch("thread-one", null));
+  assert.equal(readCollapsedBatch("thread-one"), null);
+  assert.doesNotThrow(() => writeCollapsedBatch("thread-one", batchId(FIRST)));
+  assert.doesNotThrow(() => writeCollapsedBatch("thread-one", null));
 });

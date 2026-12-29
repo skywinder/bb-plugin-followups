@@ -159,8 +159,8 @@ plugin never sends anything.
   (`app.composer.customize`): a header (title, count, fold/unfold chevron,
   dismiss) over a grid of numbered tiles (two columns when wide, one when
   narrow); the arrow keys move between tiles, 1–9 draft that tile, Esc returns
-  focus to the composer. While suggestions are being found it shows skeleton
-  tiles. Clicking a tile writes the draft with `composer.replace` and focuses the
+  focus to the composer. While suggestions are being found it shows a header.
+  Clicking a tile writes the draft with `composer.replace` and focuses the
   composer. Never sends, and never discards what the user typed: an empty
   composer (or a draft the banner wrote itself and the user hasn't edited) is
   replaced, anything else gets the new draft appended. The in-flight draft can be
@@ -178,9 +178,11 @@ plugin never sends anything.
   there until a banner for its thread puts it in that thread's composer, so one
   that arrives after a rebuild still lands in the right place. It lasts as long
   as the app is open, not across a reload.
-- `lib/banner-collapse.ts` — stores the expanded batch's suggestion ids per
-  thread in local storage. Opening that batch survives thread switches and
-  plugin reloads; new batches start collapsed. Collapsing clears the saved choice.
+- `lib/banner-collapse.ts` — stores the manually collapsed batch's suggestion
+  ids per thread in local storage. New batches open when `composer.isEmpty`.
+  Text, mentions or attachments fold the tiles temporarily. The header can
+  reopen them over a draft. Clearing the draft resets that temporary choice
+  and the previous Drafted mark without changing the saved batch.
 - `components/glyph.tsx` — icons drawn straight from
   `@hugeicons/core-free-icons` (a runtime `dependency`, because a
   `bb plugin install git:` build installs without devDependencies; the bundler
@@ -194,8 +196,9 @@ plugin never sends anything.
 
 ## Tests
 
-`npm test` (Node 22.18+, no extra packages) runs everything on the SDK's fake
-plugin host; `tests/helpers.mjs` holds what the files share.
+`npm test` runs the server tests on the SDK's fake plugin host and the
+composer tests in jsdom. Use Node 22.22.2+, 24.15+ or 26+ as supported
+by jsdom. Shared fixtures live in `tests/helpers.mjs`.
 
 - `suggestion-parser.test.mjs` — the suggestion parser, including the raw outputs
   of two real runs where the model wrote each suggestion as JSON inside a string,
@@ -219,9 +222,10 @@ plugin host; `tests/helpers.mjs` holds what the files share.
   hasn't loaded yet leaving them alone, one thread's memory apart from another's,
   what a new batch or a cancel still clears, late or stale results dropped, and
   how a draft goes into the composer.
-- `banner-collapse.test.mjs` — expanded batches survive a module reload, new
-  batches and other threads stay collapsed, collapsing clears the saved choice,
-  and unavailable storage falls back safely.
+- `banner-collapse.test.mjs` — manual collapse survives a module reload,
+  remains scoped to one batch and tolerates unavailable storage.
+- `banner-composer.test.mjs` — the mounted banner restores choices after
+  editing and selection, preserves existing text and respects dismissal.
 - `worker-limit.test.mjs` — at most four suggestion workers at once, in order, with
   places given back; the message draft isn't held up.
 - `robustness.test.mjs` — a failed spawn, clearing only when there is something to

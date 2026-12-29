@@ -5,9 +5,9 @@ Suggest clickable follow-up prompts above the composer when a thread finishes.
 - A **Follow-ups** panel above a thread's message box, drafted by a model
   from the thread's last finished answer: a grid of numbered suggestion tiles
   under a header with a count (two columns when there's room, one when it's
-  narrow). It starts collapsed to just the header; click the header to show
-  the suggestions. That set stays expanded across thread switches and plugin
-  reloads until you collapse it; new suggestions start collapsed.
+  narrow). The choices open in an empty composer and fold while you type or
+  edit a draft. Clear the draft to see the same choices again. Click the
+  header to show or hide the choices manually.
 - See what each run cost: a footer reads "Generated in 4.2s · 37,275 tokens"
   for the suggestions and their drafts. Open Details for a table of the token split (new input, cached,
   output, and reasoning when there is any) and the model that did the work.
