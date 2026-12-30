@@ -51,13 +51,6 @@ const ENTER =
   "animate-in fade-in-0 slide-in-from-bottom-1 duration-200 motion-reduce:animate-none";
 const FOCUS_RING =
   "focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring";
-/**
- * Two balanced columns when there's room (a lone fourth tile looks orphaned in three); one when narrow.
- * 21rem lets two fit in BB's 726px message box, whose banner leaves 706px for the grid (22rem needed 710px).
- */
-const GRID =
-  "grid gap-1.5 [grid-template-columns:repeat(auto-fit,minmax(21rem,1fr))]";
-
 const STATS_OPEN_KEY = "followups:stats-open";
 
 function readStatsOpen(): boolean {
@@ -629,7 +622,8 @@ function ThreadFollowups({ threadId }: { threadId: string }) {
       </div>
       {collapsed ? null : (
         <>
-          <ul className={`mt-1 ${GRID}`}>
+          {/* Let short batches and the final row fill the available width. */}
+          <ul className="mt-1 flex flex-wrap gap-1">
             {suggestions.map((item, index) => (
               <FollowupRow
                 key={item.id}
@@ -671,7 +665,7 @@ type RowStatus = "idle" | "expanding" | "locked" | "drafted";
 
 /**
  * One follow-up: a bordered tile with a keycap number, its label, the reason it
- * was suggested (when the model gave one) and a trailing cue.
+ * was suggested (when the model gave one) and an inline status icon.
  */
 function FollowupRow({
   index,
@@ -693,7 +687,7 @@ function FollowupRow({
   const expanding = status === "expanding";
   return (
     <li
-      className="animate-in fade-in-0 slide-in-from-bottom-1 duration-200 [animation-fill-mode:backwards] motion-reduce:animate-none"
+      className="min-w-[min(11rem,100%)] flex-[1_1_32%] animate-in fade-in-0 slide-in-from-bottom-1 duration-200 [animation-fill-mode:backwards] motion-reduce:animate-none"
       style={{ animationDelay: `${index * 40}ms` }}
     >
       <button
@@ -703,16 +697,17 @@ function FollowupRow({
         disabled={status === "locked"}
         aria-busy={expanding || undefined}
         aria-label={`Draft follow-up: ${label}`}
+        title={why ? `${label}\n${why}` : label}
         aria-describedby={why ? whyId : undefined}
         aria-keyshortcuts={String(index + 1)}
         onClick={expanding ? undefined : onPick}
-        className={`group flex h-full w-full items-start gap-2.5 rounded-lg border border-border px-3 py-2.5 text-left text-sm hover:bg-state-hover disabled:pointer-events-none disabled:opacity-50 ${CONTROL_HOVER_TRANSITION} ${FOCUS_RING} ${
+        className={`flex h-full w-full items-start gap-1.5 rounded-md border border-border px-2 py-1 text-left text-sm hover:bg-state-hover disabled:pointer-events-none disabled:opacity-50 ${CONTROL_HOVER_TRANSITION} ${FOCUS_RING} ${
           expanding ? "cursor-progress bg-state-hover" : "cursor-pointer"
         }`}
       >
         <span
           aria-hidden
-          className="mt-px inline-flex size-5 shrink-0 items-center justify-center rounded-md border border-border text-[11px] font-medium tabular-nums text-muted-foreground"
+          className="mt-px inline-flex size-4 shrink-0 items-center justify-center rounded-md border border-border text-[11px] font-medium tabular-nums text-muted-foreground"
         >
           {expanding ? (
             <Icon
@@ -725,26 +720,17 @@ function FollowupRow({
             index + 1
           )}
         </span>
-        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="line-clamp-2 leading-5">{label}</span>
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="truncate font-medium leading-[18px]">{label}</span>
           {why ? (
-            <span id={whyId} className="line-clamp-2 text-xs leading-4 text-muted-foreground">
+            <span id={whyId} className="line-clamp-2 [overflow-wrap:anywhere] text-[11px] leading-[14px] text-muted-foreground">
               {why}
             </span>
           ) : null}
         </span>
-        <span aria-hidden className="shrink-0 text-xs leading-5 text-muted-foreground">
-          {expanding ? (
-            "Writing…"
-          ) : status === "drafted" ? (
-            "Drafted"
-          ) : (
-            <Icon
-              name="CornerDownLeft"
-              className="size-3.5 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"
-            />
-          )}
-        </span>
+        {expanding || status === "drafted" ? (
+          <span role="status" className="sr-only">{expanding ? "Writing…" : "Drafted"}</span>
+        ) : null}
       </button>
     </li>
   );

@@ -100,3 +100,18 @@ test("a new answer or sent message never revives the previous batch", async (t) 
   assert.equal(f.rows().length, 1);
   assert.equal(f.rows()[0].getAttribute("aria-label"), "Draft follow-up: Second");
 });
+
+test("compact cards keep the full title, explanation and draft", async (t) => {
+  const f = await banner(t, "compact");
+  const label = "Проверить восстановление подсказок после очистки";
+  const why = "В узком окне пояснение может оказаться длиннее двух строк.";
+  const third = { id: "three", label, why, draft: "Проверь восстановление подсказок." };
+  await f.change({ suggestions: [...suggestions, third] });
+  const rows = f.rows();
+  assert.equal(rows.length, 3);
+  assert.equal(rows[2].title, label + "\n" + why);
+  assert.equal(rows[2].querySelector(".truncate").textContent, label);
+  assert.equal(rows[2].querySelector(".line-clamp-2").textContent, why);
+  await f.click("Draft follow-up: " + label);
+  assert.equal(f.slot.inspection.composer.text, third.draft);
+});
